@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: simple-wallet
+  config:
+    # reads the .env file if it exists
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/simple_wallet_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Kathmandu
+  jackson:
+    time-zone: Asia/Kathmandu
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+server:
+  port: 8080
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /swagger-ui.html
+    operations-sorter: method
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: 900000
+  refresh-expiration-days: 7
+
+app:
+  mail:
+    from: ${MAIL_USERNAME}
+    from-name: Simple Wallet
+
+  otp:
+    length: 6
+    expiry-minutes: 5
+    max-attempts: 3
+    resend-cooldown-seconds: 60
+    max-resends-per-hour: 3
+    log-in-console: ${OTP_LOG_IN_CONSOLE:false}
+
+  lockout:
+    max-login-attempts: 5
+    login-lock-minutes: 15
+    max-pin-attempts: 5
+    pin-lock-minutes: 15
+
+  token:
+    expiry-minutes: 15
+    first-login-expiry-hours: 24
+
+  initial-admin:
+    mobile-number: ${INITIAL_ADMIN_MOBILE:9800000000}
+    email: ${INITIAL_ADMIN_EMAIL:admin@simplewallet.local}
+    password: ${INITIAL_ADMIN_PASSWORD}
+    first-name: System
+    last-name: Administrator
+
+  security:
+    public-endpoints:
+      - paths:
+          - /auth/register
+          - /auth/login
+          - /auth/first-login/change-password
+          - /auth/refresh
+          - /auth/forgot-password
+          - /auth/forgot-password/verify-otp
+          - /auth/forgot-password/reset
+      - methods: [ GET ]
+        paths:
+          - /v3/api-docs/**
+          - /swagger-ui/**
+          - /swagger-ui.html
+    cors:
+      allowed-origins:
+        - http://localhost:3000
+      allowed-methods: [ GET, POST, PUT, PATCH, DELETE, OPTIONS ]
+      allowed-headers: [ "*" ]
+      allow-credentials: false

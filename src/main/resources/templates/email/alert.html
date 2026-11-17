@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Security alert</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f4f7; font-family:Arial, Helvetica, sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f7; padding:24px 0;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="background-color:#ffffff; border-radius:8px; padding:32px;">
+                <tr>
+                    <td>
+                        <h2 style="margin:0 0 16px 0; color:#1a1a1a;" th:text="${heading}">Security alert</h2>
+                        <p style="margin:0 0 16px 0; color:#444444; font-size:14px; line-height:1.5;">
+                            Hi <span th:text="${name}">there</span>,
+                        </p>
+                        <p style="margin:0 0 24px 0; color:#444444; font-size:14px; line-height:1.5;" th:text="${message}">
+                            Something changed on your account.
+                        </p>
+                        <p style="margin:0; color:#888888; font-size:12px; line-height:1.5;">
+                            If this was not you, change your password right away and contact support.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

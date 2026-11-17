@@ -1,0 +1,41 @@
+[
+  { "name": "view dashboard", "code": "PER_VIEW_DASHBOARD", "description": "Permission to view the admin dashboard", "roles": ["FINANCE", "CUSTOMER_SUPPORT"] },
+  { "name": "view report", "code": "PER_VIEW_REPORT", "description": "Permission to view the wallet reports", "roles": ["FINANCE"] },
+
+  { "name": "list users", "code": "PER_LIST_USERS", "description": "Permission to search and list users", "roles": ["CUSTOMER_SUPPORT", "HR"] },
+  { "name": "view user", "code": "PER_VIEW_USER", "description": "Permission to view the details of a user", "roles": ["CUSTOMER_SUPPORT", "HR"] },
+  { "name": "block user", "code": "PER_BLOCK_USER", "description": "Permission to block a user", "roles": ["CUSTOMER_SUPPORT"] },
+  { "name": "unblock user", "code": "PER_UNBLOCK_USER", "description": "Permission to unblock a user", "roles": ["CUSTOMER_SUPPORT"] },
+  { "name": "reset password", "code": "PER_RESET_PASSWORD", "description": "Permission to reset the password of a user", "roles": ["CUSTOMER_SUPPORT"] },
+
+  { "name": "create admin", "code": "PER_CREATE_ADMIN", "description": "Permission to create an admin account", "roles": [] },
+  { "name": "list admins", "code": "PER_LIST_ADMINS", "description": "Permission to view the list of admin accounts", "roles": ["HR"] },
+  { "name": "assign role", "code": "PER_ASSIGN_ROLE", "description": "Permission to change the role of an admin", "roles": [] },
+
+  { "name": "view permission", "code": "PER_VIEW_PERMISSION", "description": "Permission to view the list of permissions", "roles": [] },
+  { "name": "view role", "code": "PER_VIEW_ROLE", "description": "Permission to view the roles and their permissions", "roles": [] },
+  { "name": "update role permissions", "code": "PER_UPDATE_ROLE_PERMISSIONS", "description": "Permission to change the permissions of a role", "roles": [] },
+
+  { "name": "view password policy", "code": "PER_VIEW_PASSWORD_POLICY", "description": "Permission to view the password policy", "roles": [] },
+  { "name": "update password policy", "code": "PER_UPDATE_PASSWORD_POLICY", "description": "Permission to update the password policy", "roles": [] },
+
+  { "name": "list withdrawals", "code": "PER_LIST_WITHDRAWALS", "description": "Permission to view the list of withdrawal requests", "roles": ["FINANCE"] },
+  { "name": "view withdrawal", "code": "PER_VIEW_WITHDRAWAL", "description": "Permission to view a withdrawal request", "roles": ["FINANCE"] },
+  { "name": "approve withdrawal", "code": "PER_APPROVE_WITHDRAWAL", "description": "Permission to approve a withdrawal request", "roles": ["FINANCE"] },
+  { "name": "reject withdrawal", "code": "PER_REJECT_WITHDRAWAL", "description": "Permission to reject a withdrawal request", "roles": ["FINANCE"] },
+
+  { "name": "view fee", "code": "PER_VIEW_FEE", "description": "Permission to view the fee settings", "roles": ["FINANCE"] },
+  { "name": "update fee", "code": "PER_UPDATE_FEE", "description": "Permission to update the fee settings", "roles": ["FINANCE"] },
+  { "name": "view limit", "code": "PER_VIEW_LIMIT", "description": "Permission to view the transaction limits", "roles": ["FINANCE"] },
+  { "name": "update limit", "code": "PER_UPDATE_LIMIT", "description": "Permission to update the transaction limits", "roles": ["FINANCE"] },
+
+  { "name": "create reward rule", "code": "PER_CREATE_REWARD_RULE", "description": "Permission to create a reward points range", "roles": [] },
+  { "name": "view reward rule", "code": "PER_VIEW_REWARD_RULE", "description": "Permission to view the reward points ranges", "roles": ["FINANCE"] },
+  { "name": "update reward rule", "code": "PER_UPDATE_REWARD_RULE", "description": "Permission to update a reward points range", "roles": [] },
+  { "name": "delete reward rule", "code": "PER_DELETE_REWARD_RULE", "description": "Permission to switch off a reward points range", "roles": [] },
+
+  { "name": "create coupon", "code": "PER_CREATE_COUPON", "description": "Permission to create a coupon", "roles": [] },
+  { "name": "view coupon", "code": "PER_VIEW_COUPON", "description": "Permission to view coupons", "roles": ["FINANCE", "CUSTOMER_SUPPORT"] },
+  { "name": "update coupon", "code": "PER_UPDATE_COUPON", "description": "Permission to update a coupon", "roles": [] },
+  { "name": "deactivate coupon", "code": "PER_DEACTIVATE_COUPON", "description": "Permission to deactivate a coupon", "roles": [] }
+]
