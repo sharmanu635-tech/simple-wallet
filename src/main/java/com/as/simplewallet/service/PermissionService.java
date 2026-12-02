@@ -19,7 +19,7 @@ public interface PermissionService {
     // every role with its permission codes
     List<RoleResponseDTO> getRoles();
 
-    // replaces the permissions of a role (not allowed for SUPER_ADMIN)
+    // replaces the permissions of a role
     RoleResponseDTO updateRolePermissions(AdminRoleEnums role, RolePermissionsRequestDTO requestDTO)
             throws WalletException;
 

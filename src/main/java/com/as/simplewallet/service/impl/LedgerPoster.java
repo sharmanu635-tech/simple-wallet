@@ -19,7 +19,7 @@ public class LedgerPoster {
     private final WalletRepository walletRepository;
     private final LedgerEntryRepository ledgerEntryRepository;
 
-    // takes money out of the wallet and writes the ledger entry
+    // money goes out of the wallet
     public void debit(WalletEntity wallet, WalletTransactionEntity transaction, BigDecimal amount,
                       EntryPurposeEnums purpose) {
         wallet.setBalance(wallet.getBalance().subtract(amount));
@@ -27,7 +27,7 @@ public class LedgerPoster {
         saveEntry(wallet, transaction, EntryTypeEnums.DEBIT, amount, purpose);
     }
 
-    // adds money to the wallet and writes the ledger entry
+    // money comes inside wallet
     public void credit(WalletEntity wallet, WalletTransactionEntity transaction, BigDecimal amount,
                        EntryPurposeEnums purpose) {
         wallet.setBalance(wallet.getBalance().add(amount));

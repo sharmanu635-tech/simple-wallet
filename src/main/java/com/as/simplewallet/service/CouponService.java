@@ -7,11 +7,9 @@ import com.as.simplewallet.exception.WalletException;
 
 import java.math.BigDecimal;
 
-// Must be called from a running database transaction, with the user's wallet already locked.
+// Must be called with the user's wallet already locked.
 public interface CouponService {
 
-    // Checks every rule of the coupon and works out what it gives. The type is the payment
-    // type (LOAD), or empty when the coupon is claimed on its own.
     CouponGrant prepare(UserEntity user, String code, TransactionTypeEnums type, BigDecimal amount)
             throws WalletException;
 

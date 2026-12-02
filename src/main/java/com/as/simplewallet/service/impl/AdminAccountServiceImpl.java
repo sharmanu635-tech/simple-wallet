@@ -33,7 +33,6 @@ public class AdminAccountServiceImpl implements AdminAccountService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AdminUserResponseDTO createAdmin(CreateAdminRequestDTO requestDTO) throws WalletException {
-        // there is only one SUPER_ADMIN, and it is made when the application starts
         if (requestDTO.getAdminRole() == AdminRoleEnums.SUPER_ADMIN) {
             throw GenericExceptions.superAdminRoleNotAllowed();
         }
@@ -48,8 +47,6 @@ public class AdminAccountServiceImpl implements AdminAccountService {
             throw GenericExceptions.emailAlreadyRegistered(email);
         }
 
-        // There is no password here: issueTemporaryPassword gives the admin a temporary one,
-        // saves the admin, and emails the password and the first login token.
         UserEntity admin = UserEntity.builder()
                 .mobileNumber(mobileNumber)
                 .email(email)
@@ -79,7 +76,7 @@ public class AdminAccountServiceImpl implements AdminAccountService {
             throw GenericExceptions.superAdminRoleNotAllowed();
         }
 
-        // a normal user looks the same as an admin that does not exist
+        // normal user and admin to be differentiated
         UserEntity admin = userRepository.findById(userId)
                 .filter(user -> user.getRole() == UserRoleEnums.ADMIN)
                 .orElseThrow(() -> GenericExceptions.adminNotFound(userId));
@@ -102,18 +99,16 @@ public class AdminAccountServiceImpl implements AdminAccountService {
         UserEntity target = userRepository.findById(userId)
                 .orElseThrow(() -> GenericExceptions.userNotFound(userId));
 
-        // nobody resets their own password here, the change password option is for that
+        //whether the admin and the target user is same
         if (caller.getUserId().equals(target.getUserId())) {
             throw GenericExceptions.cannotResetOwnPassword();
         }
 
-        // only the SUPER_ADMIN can reset the password of another admin
+        // only SUPER_ADMIN can reset the password of another admin
         if (target.getRole() == UserRoleEnums.ADMIN && caller.getAdminRole() != AdminRoleEnums.SUPER_ADMIN) {
             throw GenericExceptions.noPermission();
         }
 
-        // a new temporary password and a first login token are emailed, the old tokens stop
-        // working, and the user must change the password at the next login
         passwordService.issueTemporaryPassword(target);
     }
 }

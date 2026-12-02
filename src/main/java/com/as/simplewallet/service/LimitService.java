@@ -18,7 +18,7 @@ public interface LimitService {
     void checkOutgoing(WalletEntity wallet, TransactionLimitEntity limit, BigDecimal amount)
             throws WalletException;
 
-    // money that left the wallet today and this month (transfer plus withdrawal)
+    // transfer and withdraw
     BigDecimal sentToday(WalletEntity wallet);
 
     BigDecimal sentThisMonth(WalletEntity wallet);

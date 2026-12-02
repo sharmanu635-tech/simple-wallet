@@ -58,8 +58,7 @@ public class AuthServiceImpl implements AuthService {
     @Value("${jwt.refresh-expiration-days}")
     private int refreshExpirationDays;
 
-    // ---------- register ----------
-
+    //register
     @Override
     @Transactional(rollbackFor = Exception.class)
     public UserResponseDTO register(RegisterRequestDTO requestDTO) throws WalletException {
@@ -73,8 +72,6 @@ public class AuthServiceImpl implements AuthService {
             throw GenericExceptions.emailAlreadyRegistered(email);
         }
 
-        // There is no password here: issueTemporaryPassword gives the user a temporary one,
-        // saves the user, and emails the password and the first login token.
         UserEntity user = UserEntity.builder()
                 .mobileNumber(mobileNumber)
                 .email(email)
@@ -88,20 +85,15 @@ public class AuthServiceImpl implements AuthService {
 
         UserEntity saved = passwordService.issueTemporaryPassword(user);
 
-        // every user gets a wallet at registration, so they can receive money at once
         walletRepository.save(WalletEntity.builder().user(saved).build());
 
         return userMapper.toResponse(saved);
     }
 
-    // ---------- login ----------
-
-    // Note: no rollbackFor on purpose. When a checked WalletException is thrown, the wrong
-    // password attempt that was counted before it is still saved.
+    //login
     @Override
     @Transactional
     public LoginResponseDTO login(LoginRequestDTO requestDTO) throws WalletException {
-        // an unknown user and a wrong password give the same answer
         UserEntity user = userRepository.findByIdentifier(requestDTO.getIdentifier())
                 .orElseThrow(GenericExceptions::invalidCredentials);
 
@@ -139,8 +131,6 @@ public class AuthServiceImpl implements AuthService {
         user.setLockedAt(null);
         userRepository.save(user);
 
-        // The temporary password was right, but the user must change it before anything else.
-        // No tokens are given yet.
         if (user.isPasswordChangeRequired()) {
             return baseResponse(user).build();
         }
@@ -150,10 +140,6 @@ public class AuthServiceImpl implements AuthService {
         return buildLoginResponse(user);
     }
 
-    // ---------- refresh ----------
-
-    // Gives a new access token and a new refresh token. The old refresh token is used up
-    // (rotation), so each refresh token works only once.
     @Override
     @Transactional(rollbackFor = Exception.class)
     public LoginResponseDTO refresh(RefreshTokenRequestDTO requestDTO) throws WalletException {
@@ -176,9 +162,7 @@ public class AuthServiceImpl implements AuthService {
         return buildLoginResponse(user);
     }
 
-    // ---------- logout ----------
-
-    // Revokes the refresh token and blacklists the access token until it would expire.
+    // Revokes the refresh token and blacklists the access token until it expires
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void logout(String mobileNumber, String accessToken, RefreshTokenRequestDTO requestDTO)
@@ -202,13 +186,10 @@ public class AuthServiceImpl implements AuthService {
                     .build());
         }
 
-        // a logged-out token that has expired anyway no longer needs to be remembered
         blacklistedTokenRepository.deleteExpired(LocalDateTime.now());
     }
 
-    // ---------- helpers ----------
-
-    // the common part of a login response
+    //helpers
     private LoginResponseDTO.LoginResponseDTOBuilder baseResponse(UserEntity user) {
         return LoginResponseDTO.builder()
                 .userId(user.getUserId())
@@ -241,8 +222,7 @@ public class AuthServiceImpl implements AuthService {
         return plainToken;
     }
 
-    // Remembers the device. A login from a new device sends an alert email. The very first
-    // device of an account does not send one, because every account has to start somewhere.
+    // in the very first, no alert is sent.
     private void trackDevice(UserEntity user, String deviceId, String deviceName) {
         String deviceKey = cut(deviceId);
         String label = cut(deviceName);

@@ -29,7 +29,6 @@ public class DashboardServiceImpl implements DashboardService {
     private final StatementMapper statementMapper;
     private final UserCouponService userCouponService;
 
-    // Not read-only, because an older user without a wallet gets one on the first call.
     @Override
     @Transactional
     public DashboardResponseDTO getDashboard(String mobileNumber) throws WalletException {

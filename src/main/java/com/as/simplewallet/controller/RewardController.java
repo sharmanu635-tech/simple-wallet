@@ -26,6 +26,7 @@ public class RewardController {
 
     private final RewardService rewardService;
 
+    //View Reward Points
     @Operation(summary = "My reward points")
     @GetMapping
     public ResponseEntity<WalletResponse<RewardSummaryResponseDTO>> getSummary(

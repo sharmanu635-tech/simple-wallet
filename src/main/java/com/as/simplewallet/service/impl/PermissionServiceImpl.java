@@ -110,7 +110,6 @@ public class PermissionServiceImpl implements PermissionService {
         Map<AdminRoleEnums, Set<String>> fresh = new EnumMap<>(AdminRoleEnums.class);
         for (AdminRoleEnums role : AdminRoleEnums.values()) {
             if (role == AdminRoleEnums.SUPER_ADMIN) {
-                // the super admin always holds every permission
                 fresh.put(role, Set.copyOf(all));
             } else {
                 fresh.put(role, Set.copyOf(rolePermissionRepository.findCodesByAdminRole(role)));

@@ -10,12 +10,10 @@ public interface EmailService {
     void sendOtpEmail(String toEmail, String recipientName, String otp,
                       OtpPurposeEnums purpose, int expiryMinutes);
 
-    // sent after a registration or an admin reset: the temporary password and the token
-    // that the user needs for the first login
     void sendTemporaryPasswordEmail(String toEmail, String recipientName, String temporaryPassword,
                                     String token, int expiryHours);
 
-    // sent when someone logs in from a device the account has not used before
+    // sent when someone logs in from a new device
     void sendNewLoginAlert(String toEmail, String recipientName, String deviceName, LocalDateTime loginTime);
 
     void sendPasswordChangedAlert(String toEmail, String recipientName);

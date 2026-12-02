@@ -28,8 +28,7 @@ public class AdminRewardServiceImpl implements AdminRewardService {
     public RewardRuleResponseDTO createRule(RewardRuleRequestDTO requestDTO) throws WalletException {
         BigDecimal min = requestDTO.getMinAmount().setScale(2, RoundingMode.HALF_UP);
         BigDecimal max = requestDTO.getMaxAmount().setScale(2, RoundingMode.HALF_UP);
-        // 0 is used as the id of a rule that does not exist yet
-        validateRule(min, max, requestDTO.getPoints(), requestDTO.getActive(), 0);
+        validateRule(min, max, requestDTO.getPoints(), requestDTO.getActive(), 0);//used as id of rule(not exist)
 
         RewardRuleEntity saved = ruleRepository.save(RewardRuleEntity.builder()
                 .minAmount(min)
@@ -80,10 +79,7 @@ public class AdminRewardServiceImpl implements AdminRewardService {
         ruleRepository.save(rule);
     }
 
-    // ---------- helpers ----------
-
-    // RWD002: the minimum is not above the maximum. RWD004: the points are a positive whole
-    // number. RWD003: an active range does not share amounts with another active range.
+    // helpers
     private void validateRule(BigDecimal min, BigDecimal max, Integer points, Boolean active,
                               Integer excludeId) throws WalletException {
         if (min.compareTo(max) > 0) {

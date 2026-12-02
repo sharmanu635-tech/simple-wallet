@@ -48,10 +48,8 @@ public class WithdrawalProcessor {
     private final WithdrawalMapper withdrawalMapper;
     private final LowBalanceService lowBalanceService;
 
-    // ---------- user: request ----------
-
-    // The amount and the fee leave the wallet now. The transaction stays PENDING until
-    // an admin decides.
+    //user request
+    // The transaction stays PENDING until admin decides
     @Transactional(rollbackFor = Exception.class)
     public WithdrawalResponseDTO request(String mobileNumber, String bankName, String accountHolderName,
                                          String accountNumber, BigDecimal amount) throws WalletException {
@@ -73,10 +71,9 @@ public class WithdrawalProcessor {
 
         ledgerPoster.debit(wallet, transaction, amount, EntryPurposeEnums.PRINCIPAL);
         if (fee.signum() > 0) {
-            // the fee has its own ledger entry
+            //fee-ledger poster
             ledgerPoster.debit(wallet, transaction, fee, EntryPurposeEnums.FEE);
         }
-        // checked once, after the fee too, so the alert shows the final balance
         lowBalanceService.check(wallet);
 
         WithdrawalRequestEntity withdrawal = withdrawalRepository.save(
@@ -112,10 +109,7 @@ public class WithdrawalProcessor {
                 .build();
     }
 
-    // ---------- admin: approve ----------
-
-    // The money already left the wallet when the request was made, so approving only changes
-    // the status.
+    //admin approve
     @Transactional(rollbackFor = Exception.class)
     public AdminWithdrawalResponseDTO approve(String adminMobileNumber, Integer withdrawalId)
             throws WalletException {
@@ -135,9 +129,7 @@ public class WithdrawalProcessor {
         return withdrawalMapper.toAdminResponse(withdrawal);
     }
 
-    // ---------- admin: reject ----------
-
-    // The amount and the fee go back to the wallet, each with its own ledger entry.
+    //admin reject
     @Transactional(rollbackFor = Exception.class)
     public AdminWithdrawalResponseDTO reject(String adminMobileNumber, Integer withdrawalId, String reason)
             throws WalletException {
@@ -159,10 +151,8 @@ public class WithdrawalProcessor {
             ledgerPoster.credit(wallet, transaction, withdrawal.getFeeAmount(), EntryPurposeEnums.REFUND);
         }
 
-        // the balance went up, so a low-balance alert can be armed again
         lowBalanceService.check(wallet);
 
-        // FAILED also stops this payment from counting in the daily and monthly limits
         transaction.setStatus(TransactionStatusEnums.FAILED);
         transactionRepository.save(transaction);
 
@@ -175,10 +165,8 @@ public class WithdrawalProcessor {
         return withdrawalMapper.toAdminResponse(withdrawal);
     }
 
-    // ---------- helpers ----------
+    //helpers
 
-    // The rules of a withdrawal. The preview and the real request both use it, so they always
-    // give the same answer. Returns the fee.
     private BigDecimal checkWithdraw(WalletEntity wallet, BigDecimal amount) throws WalletException {
         if (!wallet.isActive()) {
             throw GenericExceptions.walletNotActive();
@@ -202,7 +190,6 @@ public class WithdrawalProcessor {
         }
     }
 
-    // locks the request row, so two admins cannot approve or reject the same request
     private WithdrawalRequestEntity lockRequest(Integer withdrawalId) throws WalletException {
         return withdrawalRepository.findWithLockByWithdrawalId(withdrawalId)
                 .orElseThrow(() -> GenericExceptions.withdrawalNotFound(withdrawalId));

@@ -10,7 +10,7 @@ import com.as.simplewallet.payload.response.WithdrawalResponseDTO;
 
 public interface WithdrawalService {
 
-    // checks the PIN first, then takes the money out of the wallet and waits for the admin
+    // check the PIN first, then take the money out of the wallet and waits for the admin
     WithdrawalResponseDTO requestWithdrawal(String mobileNumber, WithdrawalRequestDTO requestDTO)
             throws WalletException;
 

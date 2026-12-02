@@ -31,8 +31,6 @@ public class ProfileServiceImpl implements ProfileService {
 
         ProfileResponseDTO profile = userMapper.toProfile(user);
 
-        // only a normal user has a wallet, and so reward points. A user without a wallet yet
-        // has 0 points.
         if (user.getRole() == UserRoleEnums.USER) {
             int points = walletRepository.findByUser(user)
                     .map(WalletEntity::getRewardPoints)

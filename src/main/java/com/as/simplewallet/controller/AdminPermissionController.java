@@ -44,13 +44,15 @@ public class AdminPermissionController {
                 permissionService.getAllPermissions()));
     }
 
-    // the roles and permissions in the caller's own token, any admin can read them
+    // the roles and permissions of admins
     @Operation(summary = "The roles and permissions of the logged-in admin")
     @GetMapping("/permissions/me")
     @PreAuthorize("hasRole('ADMIN')")
+    //authentication is the logged in user
     public ResponseEntity<WalletResponse<MyPermissionsResponseDTO>> getMyPermissions(
             Authentication authentication) {
         List<String> authorities = authentication.getAuthorities().stream()
+                //a->a.getauthorities()
                 .map(GrantedAuthority::getAuthority)
                 .sorted()
                 .toList();

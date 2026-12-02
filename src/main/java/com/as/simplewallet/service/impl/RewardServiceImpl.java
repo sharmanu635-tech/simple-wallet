@@ -37,7 +37,6 @@ public class RewardServiceImpl implements RewardService {
     private final RewardPointHistoryRepository historyRepository;
     private final RewardMapper rewardMapper;
 
-    // Not read-only, because an older user without a wallet gets one on the first call.
     @Override
     @Transactional
     public RewardSummaryResponseDTO getSummary(String mobileNumber) throws WalletException {
@@ -59,6 +58,7 @@ public class RewardServiceImpl implements RewardService {
         return PageUtil.toResponse(result, rewardMapper.toHistoryResponseList(result.getContent()), sortBy);
     }
 
+    //helpers
     private UserEntity findUser(String mobileNumber) throws WalletException {
         return userRepository.findByMobileNumber(mobileNumber)
                 .orElseThrow(() -> GenericExceptions.userNotFound(MaskUtil.mobile(mobileNumber)));

@@ -81,8 +81,6 @@ public class AdminCouponServiceImpl implements AdminCouponService {
         return couponMapper.toResponse(coupon);
     }
 
-    // The coupon row is locked, so the change cannot overwrite a use that happens at the
-    // same moment. The code and the used count are never changed here.
     @Override
     @Transactional(rollbackFor = Exception.class)
     public CouponResponseDTO updateCoupon(Integer couponId, CouponRequestDTO requestDTO)
@@ -106,7 +104,7 @@ public class AdminCouponServiceImpl implements AdminCouponService {
         couponRepository.save(coupon);
     }
 
-    // ---------- helpers ----------
+    // helpers
 
     private void applyFields(CouponEntity coupon, CouponRequestDTO dto) {
         coupon.setDescription(dto.getDescription() == null || dto.getDescription().isBlank()
@@ -126,7 +124,6 @@ public class AdminCouponServiceImpl implements AdminCouponService {
         coupon.setActive(dto.getActive());
     }
 
-    // CPN009: check the percentage, the cap and the dates (and the rules that go with them)
     private void validateSetup(CouponRequestDTO dto) throws WalletException {
         BigDecimal value = dto.getRewardValue();
         boolean percentage = dto.getValueType() == CouponValueTypeEnums.PERCENTAGE;

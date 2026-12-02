@@ -33,8 +33,7 @@ public class AdminSettingsServiceImpl implements AdminSettingsService {
     private final TransactionLimitRepository limitRepository;
     private final AdminMapper adminMapper;
 
-    // ---------- fees ----------
-
+    //Fees
     @Override
     @Transactional(readOnly = true)
     public List<FeeSettingResponseDTO> getFees() {
@@ -61,8 +60,7 @@ public class AdminSettingsServiceImpl implements AdminSettingsService {
         return adminMapper.toFeeResponse(feeSettingRepository.save(fee));
     }
 
-    // ---------- limits ----------
-
+    //Limits
     @Override
     @Transactional(readOnly = true)
     public List<LimitResponseDTO> getLimits() {

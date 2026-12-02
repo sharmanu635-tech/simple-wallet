@@ -34,8 +34,7 @@ public class AuthController {
     private final AuthService authService;
     private final PasswordService passwordService;
 
-    // ---------- register and login ----------
-
+    //register
     @Operation(summary = "Register. A temporary password and a first login token are emailed")
     @PostMapping("/register")
     public ResponseEntity<WalletResponse<UserResponseDTO>> register(
@@ -50,8 +49,9 @@ public class AuthController {
     public ResponseEntity<WalletResponse<LoginResponseDTO>> login(
             @Valid @RequestBody LoginRequestDTO requestDTO,
             HttpServletRequest request) throws WalletException {
-        // when the app does not send a device id or name, the browser or app name is used
+        // if no device id and name then we use browser or app name
         String userAgent = request.getHeader("User-Agent");
+
         if (requestDTO.getDeviceId() == null || requestDTO.getDeviceId().isBlank()) {
             requestDTO.setDeviceId(userAgent);
         }
@@ -63,7 +63,7 @@ public class AuthController {
         String code = response.isPasswordChangeRequired() ? "AUT105" : "AUT101";
         return ResponseEntity.ok(WalletResponse.successResponse(code, response));
     }
-
+    //very first login needs password change
     @Operation(summary = "First login: the token from the email and a new password")
     @PostMapping("/first-login/change-password")
     public ResponseEntity<WalletResponse<Void>> firstLoginChangePassword(
@@ -72,8 +72,7 @@ public class AuthController {
         return ResponseEntity.ok(WalletResponse.successResponse("AUT104", null));
     }
 
-    // ---------- refresh and logout ----------
-
+    //get refresh token
     @Operation(summary = "Get a new access token and a new refresh token")
     @PostMapping("/refresh")
     public ResponseEntity<WalletResponse<LoginResponseDTO>> refresh(
@@ -81,7 +80,7 @@ public class AuthController {
         LoginResponseDTO response = authService.refresh(requestDTO);
         return ResponseEntity.ok(WalletResponse.successResponse("AUT102", response));
     }
-
+    //logout needs tokens
     @Operation(summary = "Logout (needs the access token and the refresh token)")
     @PostMapping("/logout")
     public ResponseEntity<WalletResponse<Void>> logout(
@@ -95,8 +94,7 @@ public class AuthController {
         return ResponseEntity.ok(WalletResponse.successResponse("AUT103", null));
     }
 
-    // ---------- forgot password (the user is not logged in) ----------
-
+    //forgot password(user is not logged in)
     @Operation(summary = "Forgot password, step 1: email or mobile number, then an OTP is sent")
     @PostMapping("/forgot-password")
     public ResponseEntity<WalletResponse<Void>> forgotPassword(
@@ -121,8 +119,7 @@ public class AuthController {
         return ResponseEntity.ok(WalletResponse.successResponse("PWD101", null));
     }
 
-    // ---------- change password (the user is logged in) ----------
-
+    //Change password(user is logged in)
     @Operation(summary = "Change password, step 1: an OTP is sent to the email of the logged-in user")
     @PostMapping("/change-password/request-otp")
     public ResponseEntity<WalletResponse<Void>> requestChangePasswordOtp(

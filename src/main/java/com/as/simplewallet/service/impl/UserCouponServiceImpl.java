@@ -40,7 +40,6 @@ public class UserCouponServiceImpl implements UserCouponService {
     private final MoneyProcessor moneyProcessor;
     private final CouponMapper couponMapper;
 
-    // The wallet is locked inside MoneyProcessor, so a double tap cannot claim twice.
     @Override
     public CouponClaimResponseDTO claim(String mobileNumber, ClaimCouponRequestDTO requestDTO)
             throws WalletException {

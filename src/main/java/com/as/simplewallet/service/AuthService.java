@@ -9,11 +9,9 @@ import com.as.simplewallet.payload.response.UserResponseDTO;
 
 public interface AuthService {
 
-    // creates the user with a temporary password, and emails the password and the token
     UserResponseDTO register(RegisterRequestDTO requestDTO) throws WalletException;
 
-    // gives the access token and the refresh token. On the first login (temporary password)
-    // no tokens are given: the response says that the password must be changed.
+    // gives the access token and the refresh token
     LoginResponseDTO login(LoginRequestDTO requestDTO) throws WalletException;
 
     // a new access token and a new refresh token. The old refresh token works only once.

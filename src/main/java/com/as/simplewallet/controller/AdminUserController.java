@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminUserController {
 
     private final AdminUserService adminUserService;
-
+    //View all users/search
     @Operation(summary = "Search the users (email, mobile number or name) with an optional status filter")
     @GetMapping
     @PreAuthorize("hasAuthority('PER_LIST_USERS')")
@@ -41,7 +41,7 @@ public class AdminUserController {
                 adminUserService.searchUsers(page, size, sortBy, sortDir, search, status);
         return ResponseEntity.ok(WalletResponse.successResponse("ADM106", users));
     }
-
+    //View one user
     @Operation(summary = "View one user: wallet, reward points and latest transactions")
     @GetMapping("/{userId}")
     @PreAuthorize("hasAuthority('PER_VIEW_USER')")
@@ -49,7 +49,7 @@ public class AdminUserController {
             @PathVariable Integer userId) throws WalletException {
         return ResponseEntity.ok(WalletResponse.successResponse("ADM107", adminUserService.getUser(userId)));
     }
-
+    //Block a User
     @Operation(summary = "Block a user")
     @PostMapping("/{userId}/block")
     @PreAuthorize("hasAuthority('PER_BLOCK_USER')")

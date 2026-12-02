@@ -33,7 +33,6 @@ public class StatementController {
 
     private final StatementService statementService;
 
-    // search looks at the other person's name or mobile number, and at the remarks
     @Operation(summary = "Statement with filters, search, sorting and pages")
     @GetMapping("/statement")
     public ResponseEntity<WalletResponse<PageResponseDTO<StatementEntryResponseDTO>>> getStatement(
@@ -52,7 +51,7 @@ public class StatementController {
                 authentication.getName(), page, size, sortBy, sortDir, type, status, search, from, to);
         return ResponseEntity.ok(WalletResponse.successResponse("TXN106", statement));
     }
-
+    //get one transaction
     @Operation(summary = "One transaction by its reference number")
     @GetMapping("/transactions/{referenceNo}")
     public ResponseEntity<WalletResponse<TransactionResponseDTO>> getTransaction(
@@ -63,7 +62,7 @@ public class StatementController {
         return ResponseEntity.ok(WalletResponse.successResponse("TXN107", transaction));
     }
 
-    // month looks like 2026-11, and the current month is used when it is not sent
+    // month looks like 2026-11, and current month is used if not sent
     @Operation(summary = "Monthly summary: money in, money out and fees")
     @GetMapping("/summary")
     public ResponseEntity<WalletResponse<MonthlySummaryResponseDTO>> getMonthlySummary(

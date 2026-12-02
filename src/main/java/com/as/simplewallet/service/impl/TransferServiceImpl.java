@@ -38,8 +38,6 @@ public class TransferServiceImpl implements TransferService {
     private final PinService pinService;
     private final LimitService limitService;
 
-    // Not @Transactional: the PIN check must be saved on its own, before the money
-    // transaction (which lives in MoneyProcessor) starts.
     @Override
     public TransactionResponseDTO sendMoney(String mobileNumber, SendMoneyRequestDTO requestDTO)
             throws WalletException {

@@ -20,6 +20,6 @@ public class ChangePinRequestDTO {
     @NotBlank(message = "New PIN is required")
     private String newPin;
 
-    //@NotBlank(message = "Confirm PIN is required")
-    //private String confirmPin;
+    @NotBlank(message = "Confirm PIN is required")
+    private String confirmPin;
 }

@@ -119,8 +119,7 @@ public class EmailServiceImpl implements EmailService {
         sendAlert(toEmail, recipientName, "Low wallet balance", message);
     }
 
-    // ---------- helpers ----------
-
+    //helpers
     private void sendAlert(String toEmail, String recipientName, String subject, String message) {
         try {
             Context context = new Context();

@@ -8,7 +8,7 @@ import com.as.simplewallet.payload.request.RejectWithdrawalRequestDTO;
 
 public interface AdminWithdrawalService {
 
-    // all the requests, or only the ones with one status
+    // all or only the ones with one status
     PageResponseDTO<AdminWithdrawalResponseDTO> getWithdrawals(
             int page, int size, String sortBy, String sortDir, WithdrawalStatusEnums status)
             throws WalletException;

@@ -35,14 +35,11 @@ public class LowBalanceServiceImpl implements LowBalanceService {
             sendAfterCommit(wallet.getUser().getEmail(), wallet.getUser().getFirstName(),
                     wallet.getBalance(), threshold);
         } else if (!below && alreadySent) {
-            // the balance recovered, so the next fall below the amount sends a new alert
             wallet.setLowBalanceAlertSent(false);
             walletRepository.save(wallet);
         }
     }
 
-    // The email goes out only after the database transaction is saved. When the payment
-    // fails and is rolled back, no email is sent.
     private void sendAfterCommit(String email, String name, BigDecimal balance, BigDecimal threshold) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {

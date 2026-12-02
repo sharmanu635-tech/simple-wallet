@@ -26,7 +26,6 @@ public class FeeServiceImpl implements FeeService {
         FeeSettingEntity setting = feeSettingRepository.findByType(type)
                 .orElseThrow(() -> GenericExceptions.feeNotFound(type));
 
-        // a switched-off fee is 0
         if (!setting.isActive()) {
             return BigDecimal.ZERO.setScale(2);
         }

@@ -17,7 +17,7 @@ import java.util.List;
 public class PasswordGenerator {
 
     private static final String UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-    private static final String LOWER = "abcdefghijkmnopqrstuvwxyz";
+    private static final String LOWER = "abcdefghijkmnpqrstuvwxyz";
     private static final String DIGITS = "23456789";
     private static final String SPECIAL = "@#$%&*!?";
     private static final String ALL = UPPER + LOWER + DIGITS + SPECIAL;

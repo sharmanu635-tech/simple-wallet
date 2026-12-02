@@ -21,11 +21,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class LimitServiceImpl implements LimitService {
 
-    // only money going out counts for the daily and monthly limits
     private static final List<TransactionTypeEnums> OUTGOING_TYPES =
             List.of(TransactionTypeEnums.TRANSFER, TransactionTypeEnums.WITHDRAWAL);
 
-    // a pending withdrawal has already taken the money, so it counts too
     private static final List<TransactionStatusEnums> COUNTED_STATUSES =
             List.of(TransactionStatusEnums.SUCCESS, TransactionStatusEnums.PENDING);
 
@@ -48,7 +46,6 @@ public class LimitServiceImpl implements LimitService {
         }
     }
 
-    // The caller has locked the wallet, so two payments cannot both pass the same limit.
     @Override
     public void checkOutgoing(WalletEntity wallet, TransactionLimitEntity limit, BigDecimal amount)
             throws WalletException {
@@ -77,8 +74,7 @@ public class LimitServiceImpl implements LimitService {
         return sent(wallet, start, start.plusMonths(1));
     }
 
-    // ---------- helpers ----------
-
+    //helpers
     private BigDecimal sent(WalletEntity wallet, LocalDateTime start, LocalDateTime end) {
         BigDecimal total = transactionRepository.sumSentBetween(
                 wallet, OUTGOING_TYPES, COUNTED_STATUSES, start, end);

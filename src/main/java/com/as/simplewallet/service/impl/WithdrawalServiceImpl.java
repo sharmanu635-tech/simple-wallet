@@ -45,8 +45,6 @@ public class WithdrawalServiceImpl implements WithdrawalService {
     private final WithdrawalMapper withdrawalMapper;
     private final PinService pinService;
 
-    // Not @Transactional: the PIN check must be saved on its own, before the money
-    // transaction (which lives in WithdrawalProcessor) starts.
     @Override
     public WithdrawalResponseDTO requestWithdrawal(String mobileNumber, WithdrawalRequestDTO requestDTO)
             throws WalletException {
@@ -94,7 +92,6 @@ public class WithdrawalServiceImpl implements WithdrawalService {
             throws WalletException {
         UserEntity user = findUser(mobileNumber);
 
-        // a request of another user looks the same as one that does not exist
         WithdrawalRequestEntity withdrawal = withdrawalRepository
                 .findByWithdrawalIdAndUser(withdrawalId, user)
                 .orElseThrow(() -> GenericExceptions.withdrawalNotFound(withdrawalId));

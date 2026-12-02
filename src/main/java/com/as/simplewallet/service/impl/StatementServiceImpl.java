@@ -63,8 +63,6 @@ public class StatementServiceImpl implements StatementService {
     private final StatementMapper statementMapper;
     private final WalletMapper walletMapper;
 
-    // These methods are not read-only, because an older user without a wallet gets one on
-    // the first call.
     @Override
     @Transactional
     public PageResponseDTO<StatementEntryResponseDTO> getStatement(
@@ -133,9 +131,6 @@ public class StatementServiceImpl implements StatementService {
         return walletMapper.toTransaction(transaction);
     }
 
-    // Money in, money out and fees of one month, taken from the ledger. Only successful
-    // transactions count: a pending withdrawal counts after it is approved, and a rejected
-    // one never counts.
     @Override
     @Transactional
     public MonthlySummaryResponseDTO getMonthlySummary(String mobileNumber, String month)
@@ -156,8 +151,7 @@ public class StatementServiceImpl implements StatementService {
                 .build();
     }
 
-    // ---------- helpers ----------
-
+    //helpers
     private UserEntity findUser(String mobileNumber) throws WalletException {
         return userRepository.findByMobileNumber(mobileNumber)
                 .orElseThrow(() -> GenericExceptions.userNotFound(MaskUtil.mobile(mobileNumber)));
@@ -198,8 +192,8 @@ public class StatementServiceImpl implements StatementService {
         return text.length() > MAX_SEARCH_LENGTH ? text.substring(0, MAX_SEARCH_LENGTH) : text;
     }
 
-    // Finds the entries whose remarks, or whose OTHER person (name or mobile number),
-    // contain the text. The user's own name is not searched, otherwise every entry would match.
+    // Finds entries whose remarks, or OTHER person (name or mobile number).
+    // The user's own name is not searched, otherwise every entry would match.
     private Specification<LedgerEntryEntity> searchSpec(Integer walletId, String text) {
         String pattern = "%" + escapeLike(text.toLowerCase()) + "%";
 

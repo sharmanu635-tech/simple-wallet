@@ -37,7 +37,7 @@ public class CouponServiceImpl implements CouponService {
             throws WalletException {
         boolean claim = type == null;
 
-        // locked until the transaction ends, so the usage counts below cannot change
+        // locked until the transaction ends
         CouponEntity coupon = couponRepository.findWithLockByCode(code)
                 .orElseThrow(() -> GenericExceptions.couponNotFound(code));
 
@@ -97,9 +97,7 @@ public class CouponServiceImpl implements CouponService {
                 .build());
     }
 
-    // ---------- helpers ----------
-
-    // money, 2 decimals
+    // helpers
     private BigDecimal cashback(CouponEntity coupon, BigDecimal base) {
         BigDecimal reward = coupon.getValueType() == CouponValueTypeEnums.PERCENTAGE
                 ? base.multiply(coupon.getRewardValue()).divide(HUNDRED, 2, RoundingMode.HALF_UP)
@@ -111,7 +109,7 @@ public class CouponServiceImpl implements CouponService {
         return reward.setScale(2, RoundingMode.HALF_UP);
     }
 
-    // whole points, rounded down
+    //points rounded down
     private int points(CouponEntity coupon, BigDecimal base) {
         BigDecimal reward = coupon.getValueType() == CouponValueTypeEnums.PERCENTAGE
                 ? base.multiply(coupon.getRewardValue()).divide(HUNDRED, 0, RoundingMode.DOWN)

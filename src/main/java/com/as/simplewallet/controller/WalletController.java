@@ -50,6 +50,7 @@ public class WalletController {
         return ResponseEntity.ok(WalletResponse.successResponse("WAL101", wallet));
     }
 
+    //load money in wallet
     @Operation(summary = "Load money into the wallet")
     @PostMapping("/load")
     public ResponseEntity<WalletResponse<TransactionResponseDTO>> loadMoney(
@@ -60,6 +61,7 @@ public class WalletController {
                 .body(WalletResponse.successResponse("TXN101", transaction));
     }
 
+    //transfer money
     @Operation(summary = "Send money to another user (the PIN is needed)")
     @PostMapping("/send")
     public ResponseEntity<WalletResponse<TransactionResponseDTO>> sendMoney(
@@ -70,7 +72,7 @@ public class WalletController {
                 .body(WalletResponse.successResponse("TXN102", transaction));
     }
 
-    // the confirm screen: receiver name, fee and total, before the PIN is asked
+    // the confirm screen, receiver name, fee and total, before the PIN is asked
     @Operation(summary = "Preview a payment: the receiver, the fee and the total")
     @PostMapping("/send/preview")
     public ResponseEntity<WalletResponse<SendPreviewResponseDTO>> previewSend(

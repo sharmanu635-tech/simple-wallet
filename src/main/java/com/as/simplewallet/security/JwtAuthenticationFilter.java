@@ -54,8 +54,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 } else {
                     String mobileNumber = jwtUtil.extractSubject(token);
 
-                    // A blocked user, or a user who must still change the temporary password
-                    // (for example after an admin reset), is not let in even with a valid token.
+                    // A blocked user or user who must still change the temporary password cannot get in even if have a valid token
                     userRepository.findByMobileNumber(mobileNumber)
                             .filter(user -> user.getStatus() == UserStatusEnums.ACTIVE)
                             .filter(user -> !user.isPasswordChangeRequired())

@@ -63,7 +63,6 @@ public class InitialSetupRunner implements CommandLineRunner {
             return;
         }
 
-        // the password of the first super admin follows the policy like every other password
         try {
             passwordPolicyValidator.enforce(password);
         } catch (WalletException e) {

@@ -9,15 +9,14 @@ import java.util.List;
 
 public interface AdminAccountService {
 
-    // creates an admin with a temporary password. The password and the first login token
-    // are emailed to the admin.
+    // creates admin with temp password. The password and the first login token is then emailed.
     AdminUserResponseDTO createAdmin(CreateAdminRequestDTO requestDTO) throws WalletException;
 
     List<AdminUserResponseDTO> getAdmins();
 
-    // gives an admin another role (never SUPER_ADMIN)
+    // gives an admin another role
     AdminUserResponseDTO assignRole(Integer userId, AssignRoleRequestDTO requestDTO) throws WalletException;
 
-    // gives a user or an admin a new temporary password and a token, by email
+    // gives user or admin a new temporary password and a token, by email
     void resetPassword(String callerMobileNumber, Integer userId) throws WalletException;
 }

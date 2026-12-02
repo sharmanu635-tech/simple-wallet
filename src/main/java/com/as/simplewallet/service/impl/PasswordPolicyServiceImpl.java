@@ -38,14 +38,11 @@ public class PasswordPolicyServiceImpl implements PasswordPolicyService {
         return passwordPolicyMapper.toResponse(passwordPolicyRepository.save(policy));
     }
 
-    // ---------- helpers ----------
-
-    // the new rules must make sense together
+    //helpers
     private void validateRules(PasswordPolicyRequestDTO dto) throws WalletException {
         if (dto.getMinLength() > dto.getMaxLength()) {
             throw GenericExceptions.passwordPolicyMinExceedsMax(dto.getMinLength(), dto.getMaxLength());
         }
-
         // a password must be long enough to hold one character of every required type
         int requiredTypes = countRequiredTypes(dto);
         if (dto.getMinLength() < requiredTypes) {

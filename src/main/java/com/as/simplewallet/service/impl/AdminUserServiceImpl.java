@@ -54,8 +54,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     private final AdminMapper adminMapper;
     private final StatementMapper statementMapper;
 
-    // ---------- search and view (normal users only) ----------
-
+    //search and view
     @Override
     @Transactional(readOnly = true)
     public PageResponseDTO<AdminUserResponseDTO> searchUsers(
@@ -104,10 +103,9 @@ public class AdminUserServiceImpl implements AdminUserService {
                 .build();
     }
 
-    // ---------- block and unblock ----------
 
-    // The user's refresh tokens are revoked. The access token stops working at once, because
-    // the security filter only accepts ACTIVE users.
+
+    //block users
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AdminUserResponseDTO blockUser(Integer userId) throws WalletException {
@@ -124,6 +122,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         return adminMapper.toUserResponse(target);
     }
 
+    //unblock
     @Override
     @Transactional(rollbackFor = Exception.class)
     public AdminUserResponseDTO unblockUser(Integer userId) throws WalletException {
@@ -141,16 +140,13 @@ public class AdminUserServiceImpl implements AdminUserService {
         return adminMapper.toUserResponse(target);
     }
 
-    // ---------- helpers ----------
-
-    // an admin account looks the same as one that does not exist
+    //helpers
     private UserEntity findNormalUser(Integer userId) throws WalletException {
         return userRepository.findById(userId)
                 .filter(user -> user.getRole() == UserRoleEnums.USER)
                 .orElseThrow(() -> GenericExceptions.userNotFound(userId));
     }
 
-    // no search parameter means no search, but a search parameter that is blank is an error
     private String cleanSearch(String search) throws WalletException {
         if (search == null) {
             return null;
@@ -162,7 +158,6 @@ public class AdminUserServiceImpl implements AdminUserService {
         return text.length() > MAX_SEARCH_LENGTH ? text.substring(0, MAX_SEARCH_LENGTH) : text;
     }
 
-    // the user's text must not work as a LIKE pattern
     private String escapeLike(String text) {
         return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }

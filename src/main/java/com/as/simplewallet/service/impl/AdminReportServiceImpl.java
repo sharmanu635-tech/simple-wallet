@@ -53,8 +53,6 @@ public class AdminReportServiceImpl implements AdminReportService {
         return buildDailyResponse(range, rows);
     }
 
-    // Fees of successful transactions only: a rejected withdrawal gives the fee back, so it
-    // is not counted. The day is the day the fee was taken from the wallet.
     @Override
     @Transactional(readOnly = true)
     public DailyReportResponseDTO getFeeIncome(LocalDate from, LocalDate to) throws WalletException {
@@ -100,9 +98,7 @@ public class AdminReportServiceImpl implements AdminReportService {
                 .build();
     }
 
-    // ---------- helpers ----------
-
-    // No dates means today. One date means that single day.
+    //helpers
     private Range resolveRange(LocalDate from, LocalDate to) throws WalletException {
         LocalDate start = from;
         LocalDate end = to;

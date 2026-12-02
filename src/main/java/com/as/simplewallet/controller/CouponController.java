@@ -34,7 +34,7 @@ public class CouponController {
 
     private final UserCouponService userCouponService;
 
-    // a standalone coupon, such as a welcome bonus, that needs no payment
+    // a standalone coupon(welcome bonus)
     @Operation(summary = "Claim a standalone coupon")
     @PostMapping("/claim")
     public ResponseEntity<WalletResponse<CouponClaimResponseDTO>> claim(

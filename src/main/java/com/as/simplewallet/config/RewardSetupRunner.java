@@ -17,7 +17,7 @@ public class RewardSetupRunner implements CommandLineRunner {
 
     private final RewardRuleRepository ruleRepository;
 
-    // The admin can change all of them with the admin API.
+    // The admin can change all of them
     @Override
     public void run(String... args) {
         if (ruleRepository.count() == 0) {

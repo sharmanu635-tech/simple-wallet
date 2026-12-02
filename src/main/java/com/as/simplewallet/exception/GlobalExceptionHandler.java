@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(ex.getStatus()).body(response);
     }
 
-    // a field in the request body broke a validation rule (for example a blank name)
+    // a field in the request body broke a validation rule
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<WalletResponse<Object>> handleValidationException(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new HashMap<>();
@@ -48,13 +48,13 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
-
+    //plain JSON or wrong Content type
     @ExceptionHandler({HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class})
     public ResponseEntity<WalletResponse<Object>> handleUnreadableBody(Exception ex) {
         WalletResponse<Object> response = WalletResponse.errorResponse("GEN004");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
-
+    //endpoint expects id but got abc
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<WalletResponse<Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         WalletResponse<Object> response = WalletResponse.errorResponse("GEN008", ex.getName());
@@ -96,8 +96,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(response);
     }
 
-    // two requests changed the same row at the same moment. Nothing was saved, so the
-    // user can safely try again.
+    // two requests changed the same row at the same moment.
     @ExceptionHandler(ConcurrencyFailureException.class)
     public ResponseEntity<WalletResponse<Object>> handleConcurrency(ConcurrencyFailureException ex) {
         log.warn("A concurrent change made a request fail: {}", ex.getClass().getSimpleName());
@@ -107,7 +106,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<WalletResponse<Object>> handleGenericException(Exception ex) {
-        // the user only sees GEN002, the real cause stays in the log
+        // the user only sees GEN002
         log.error("Unexpected error", ex);
         WalletResponse<Object> response = WalletResponse.errorResponse("GEN002");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);

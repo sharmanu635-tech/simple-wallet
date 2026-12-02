@@ -26,7 +26,7 @@ public class AdminReportController {
 
     private final AdminReportService adminReportService;
 
-    // from and to are optional: no dates means today, and the range is at most 31 days
+    // no dates means today and the range is at most 31 days
     @Operation(summary = "Daily transactions report")
     @GetMapping("/daily-transactions")
     @PreAuthorize("hasAuthority('PER_VIEW_REPORT')")

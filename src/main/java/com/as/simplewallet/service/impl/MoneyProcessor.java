@@ -33,8 +33,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
-// Every method here runs in one database transaction: when anything fails, nothing is saved.
-// The wallet is always locked first, and the coupon second, in every method.
 @Component
 @RequiredArgsConstructor
 public class MoneyProcessor {
@@ -50,10 +48,7 @@ public class MoneyProcessor {
     private final CouponService couponService;
     private final WalletMapper walletMapper;
 
-    // ---------- load money (no fee) ----------
-
-    // The coupon is optional. When it fails any coupon rule, the whole load is refused and
-    // nothing is credited. Its cashback is a separate CASHBACK transaction.
+    //load money
     @Transactional(rollbackFor = Exception.class)
     public TransactionResponseDTO load(String mobileNumber, BigDecimal amount, String remarks,
                                        String couponCode) throws WalletException {
@@ -83,7 +78,7 @@ public class MoneyProcessor {
                         .remarks(remarks)
                         .build());
 
-        // the money comes from outside the wallet system, so there is only a credit
+        // the money comes from outside the wallet system
         ledgerPoster.credit(wallet, transaction, amount, EntryPurposeEnums.PRINCIPAL);
 
         WalletTransactionEntity cashbackTransaction = null;
@@ -105,8 +100,7 @@ public class MoneyProcessor {
         return response;
     }
 
-    // ---------- send money ----------
-
+    //send money
     @Transactional(rollbackFor = Exception.class)
     public TransactionResponseDTO send(String senderMobile, String receiverMobile, BigDecimal amount,
                                        String remarks) throws WalletException {
@@ -120,8 +114,7 @@ public class MoneyProcessor {
         Integer senderWalletId = getOrCreateWalletId(sender);
         Integer receiverWalletId = getOrCreateWalletId(receiver);
 
-        // Both wallets are locked, always the lower id first, so two payments in opposite
-        // directions cannot block each other forever.
+        // Both wallets are locked, always the lower id first
         WalletEntity senderWallet;
         WalletEntity receiverWallet;
         if (senderWalletId < receiverWalletId) {
@@ -148,23 +141,20 @@ public class MoneyProcessor {
 
         ledgerPoster.debit(senderWallet, transaction, amount, EntryPurposeEnums.PRINCIPAL);
         if (fee.signum() > 0) {
-            // the fee has its own ledger entry
             ledgerPoster.debit(senderWallet, transaction, fee, EntryPurposeEnums.FEE);
         }
         ledgerPoster.credit(receiverWallet, transaction, amount, EntryPurposeEnums.PRINCIPAL);
 
-        // points are earned only by the sender, from the amount range of the payment
+        // points are earned only by the sender, from the payment
         pointsService.earnForTransfer(senderWallet, transaction, amount);
 
-        // checked once, after the fee too, so the alert shows the final balance
         lowBalanceService.check(senderWallet);
         lowBalanceService.check(receiverWallet);
 
         return walletMapper.toTransaction(transaction);
     }
 
-    // ---------- claim a standalone coupon (no payment) ----------
-
+    //claim a standalone coupon (no payment)
     @Transactional(rollbackFor = Exception.class)
     public CouponClaimResponseDTO claimCoupon(String mobileNumber, String code) throws WalletException {
         UserEntity user = findUser(mobileNumber);
@@ -173,8 +163,6 @@ public class MoneyProcessor {
         if (!wallet.isActive()) {
             throw GenericExceptions.walletNotActive();
         }
-
-        // no payment type means a claim
         CouponGrant grant = couponService.prepare(user, code, null, BigDecimal.ZERO);
 
         WalletTransactionEntity cashbackTransaction = applyCouponReward(grant, user, wallet, null);
@@ -191,8 +179,7 @@ public class MoneyProcessor {
                 .build();
     }
 
-    // ---------- preview and lookup (no money moves) ----------
-
+    //preview
     @Transactional(rollbackFor = Exception.class)
     public SendPreviewResponseDTO preview(String senderMobile, String receiverMobile, BigDecimal amount)
             throws WalletException {
@@ -239,10 +226,7 @@ public class MoneyProcessor {
                 .build();
     }
 
-    // ---------- helpers ----------
-
-    // The rules of a payment. The preview and the real payment both use it, so they always
-    // give the same answer. Returns the fee.
+    //helpers
     private BigDecimal checkSend(WalletEntity senderWallet, WalletEntity receiverWallet,
                                  UserEntity receiver, BigDecimal amount) throws WalletException {
         if (!senderWallet.isActive()) {
@@ -263,9 +247,6 @@ public class MoneyProcessor {
         return fee;
     }
 
-    // Pays what the coupon gives and counts the use. Cashback is its own CASHBACK
-    // transaction with its own ledger entry, and the points go to the reward history.
-    // Returns the cashback transaction (empty when the coupon gave no cashback).
     private WalletTransactionEntity applyCouponReward(CouponGrant grant, UserEntity user, WalletEntity wallet,
                                                       WalletTransactionEntity relatedTransaction) {
         String code = grant.coupon().getCode();
@@ -301,15 +282,13 @@ public class MoneyProcessor {
                 .orElseThrow(() -> GenericExceptions.userNotFound(MaskUtil.mobile(mobileNumber)));
     }
 
-    // only normal users have wallets, an admin looks the same as a missing user
+    // only normal users have wallets
     private UserEntity findReceiver(String receiverMobile) throws WalletException {
         return userRepository.findByMobileNumber(receiverMobile)
                 .filter(user -> user.getRole() == UserRoleEnums.USER)
                 .orElseThrow(() -> GenericExceptions.walletNotFound(receiverMobile));
     }
 
-    // Only the id is read here, so the wallet itself is loaded just once, after it is
-    // locked, and its balance is always fresh. A user who has no wallet yet gets one.
     private Integer getOrCreateWalletId(UserEntity user) {
         return walletRepository.findWalletIdByUser(user)
                 .orElseGet(() -> walletRepository.save(WalletEntity.builder().user(user).build())
@@ -321,7 +300,7 @@ public class MoneyProcessor {
                 .orElseGet(() -> walletRepository.save(WalletEntity.builder().user(user).build()));
     }
 
-    // locks the wallet row until the transaction ends
+    // locks the wallet until the transaction ends
     private WalletEntity lockWallet(Integer walletId, String mobileForError) throws WalletException {
         return walletRepository.findWithLockByWalletId(walletId)
                 .orElseThrow(() -> GenericExceptions.walletNotFound(mobileForError));

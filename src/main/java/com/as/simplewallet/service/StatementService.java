@@ -12,7 +12,7 @@ import java.time.LocalDate;
 
 public interface StatementService {
 
-    // every debit and credit of the wallet, with filters, search, sorting and pages
+    // every debit and credit of the wallet with filters
     PageResponseDTO<StatementEntryResponseDTO> getStatement(
             String mobileNumber, int page, int size, String sortBy, String sortDir,
             TransactionTypeEnums type, TransactionStatusEnums status, String search,

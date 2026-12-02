@@ -11,7 +11,7 @@ import java.util.List;
 
 public interface UserCouponService {
 
-    // claims a standalone coupon, such as a welcome bonus, that needs no payment
+    // claims a standalone coupon
     CouponClaimResponseDTO claim(String mobileNumber, ClaimCouponRequestDTO requestDTO)
             throws WalletException;
 

@@ -40,14 +40,14 @@ public class AdminRewardController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(WalletResponse.successResponse("RWD103", rule));
     }
-
+    //all rewardranges view
     @Operation(summary = "List the reward ranges")
     @GetMapping("/rules")
     @PreAuthorize("hasAuthority('PER_VIEW_REWARD_RULE')")
     public ResponseEntity<WalletResponse<List<RewardRuleResponseDTO>>> getRules() {
         return ResponseEntity.ok(WalletResponse.successResponse("RWD104", adminRewardService.getRules()));
     }
-
+    //one reward ranges view
     @Operation(summary = "View one reward range")
     @GetMapping("/rules/{ruleId}")
     @PreAuthorize("hasAuthority('PER_VIEW_REWARD_RULE')")
@@ -65,7 +65,7 @@ public class AdminRewardController {
         RewardRuleResponseDTO rule = adminRewardService.updateRule(ruleId, requestDTO);
         return ResponseEntity.ok(WalletResponse.successResponse("RWD106", rule));
     }
-
+    //soft delete
     @Operation(summary = "Switch off a reward range (it is not deleted)")
     @DeleteMapping("/rules/{ruleId}")
     @PreAuthorize("hasAuthority('PER_DELETE_REWARD_RULE')")

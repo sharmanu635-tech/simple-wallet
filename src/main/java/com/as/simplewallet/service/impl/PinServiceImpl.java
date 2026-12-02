@@ -47,8 +47,6 @@ public class PinServiceImpl implements PinService {
         userRepository.save(user);
     }
 
-    // No rollbackFor on purpose: when a checked WalletException is thrown, the wrong PIN
-    // attempt that was counted before it is still saved.
     @Override
     @Transactional
     public void changePin(String mobileNumber, ChangePinRequestDTO requestDTO) throws WalletException {
@@ -87,8 +85,6 @@ public class PinServiceImpl implements PinService {
         emailService.sendPinChangedAlert(user.getEmail(), user.getFirstName());
     }
 
-    // Runs in its own transaction, so wrong attempts stay saved even when the money
-    // transaction that called it is rolled back.
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void verifyPin(String mobileNumber, String pin) throws WalletException {
@@ -112,7 +108,6 @@ public class PinServiceImpl implements PinService {
         }
     }
 
-    // checks the PIN, counts a wrong try, and locks the PIN after too many wrong tries
     private void checkPin(UserEntity user, String pin) throws WalletException {
         if (user.getPinHash() == null) {
             throw GenericExceptions.pinNotSet();

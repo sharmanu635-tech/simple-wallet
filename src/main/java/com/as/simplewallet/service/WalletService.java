@@ -10,7 +10,7 @@ public interface WalletService {
 
     WalletResponseDTO getMyWallet(String mobileNumber) throws WalletException;
 
-    // adds money to the wallet (there is no payment gateway, no fee and no PIN for a load)
+    // adds money to the wallet (no payment gateway, no fee and no PIN)
     TransactionResponseDTO loadMoney(String mobileNumber, LoadMoneyRequestDTO requestDTO)
             throws WalletException;
 

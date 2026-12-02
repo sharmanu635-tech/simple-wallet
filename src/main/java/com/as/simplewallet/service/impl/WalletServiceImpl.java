@@ -29,7 +29,6 @@ public class WalletServiceImpl implements WalletService {
     private final MoneyProcessor moneyProcessor;
     private final WalletMapper walletMapper;
 
-    // Not read-only, because an older user without a wallet gets one on the first call.
     @Override
     @Transactional
     public WalletResponseDTO getMyWallet(String mobileNumber) throws WalletException {
@@ -48,7 +47,6 @@ public class WalletServiceImpl implements WalletService {
         return moneyProcessor.load(mobileNumber, amount, remarks, couponCode);
     }
 
-    // The wallet is locked, so a payment at the same moment cannot overwrite the change.
     @Override
     @Transactional(rollbackFor = Exception.class)
     public WalletResponseDTO setLowBalanceAlert(String mobileNumber, LowBalanceAlertRequestDTO requestDTO)
@@ -59,8 +57,6 @@ public class WalletServiceImpl implements WalletService {
         WalletEntity wallet = lockWallet(user);
 
         wallet.setLowBalanceThreshold(amount);
-        // when the balance is already below the amount, the user knows, so no email is
-        // sent now. The next alert goes out after the balance has been back above it.
         wallet.setLowBalanceAlertSent(wallet.getBalance().compareTo(amount) < 0);
         return walletMapper.toWalletResponse(walletRepository.save(wallet));
     }
@@ -76,8 +72,7 @@ public class WalletServiceImpl implements WalletService {
         return walletMapper.toWalletResponse(walletRepository.save(wallet));
     }
 
-    // ---------- helpers ----------
-
+    //helpers
     private UserEntity findUser(String mobileNumber) throws WalletException {
         return userRepository.findByMobileNumber(mobileNumber)
                 .orElseThrow(() -> GenericExceptions.userNotFound(MaskUtil.mobile(mobileNumber)));

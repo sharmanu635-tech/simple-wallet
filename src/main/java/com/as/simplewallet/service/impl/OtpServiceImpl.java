@@ -36,7 +36,6 @@ public class OtpServiceImpl implements OtpService {
     public void issue(UserEntity user, OtpPurposeEnums purpose) throws WalletException {
         LocalDateTime now = LocalDateTime.now();
 
-        // 1. the user must wait a little between two requests
         Optional<OtpTokenEntity> latest =
                 otpTokenRepository.findFirstByUserAndPurposeOrderByCreatedAtDesc(user, purpose);
         if (latest.isPresent()) {
@@ -48,7 +47,7 @@ public class OtpServiceImpl implements OtpService {
             }
         }
 
-        // 2. only a few OTPs are allowed in one hour (the first one plus the resends)
+        //only a few OTPs are allowed in one hour (the first one plus the resends)
         LocalDateTime hourAgo = now.minusHours(1);
         long sentInLastHour = otpTokenRepository
                 .countByUserAndPurposeAndCreatedAtAfter(user, purpose, hourAgo);
@@ -72,18 +71,15 @@ public class OtpServiceImpl implements OtpService {
                 .createdAt(now)
                 .build());
 
-        // for local development only: keep log-in-console false everywhere else
         if (otpProperties.isLogInConsole()) {
-            log.info("[DEV ONLY] {} OTP for {}: {}", purpose, MaskUtil.mobile(user.getMobileNumber()), otp);
+            log.info(" {} OTP for {}: {}", purpose, MaskUtil.mobile(user.getMobileNumber()), otp);
         }
 
-        // the email is the last thing we do
+        // the email
         emailService.sendOtpEmail(user.getEmail(), user.getFirstName(), otp, purpose,
                 otpProperties.getExpiryMinutes());
     }
 
-    // Runs in its own transaction, so a wrong attempt stays saved even when the method that
-    // called it is rolled back.
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void verify(UserEntity user, OtpPurposeEnums purpose, String otp) throws WalletException {
