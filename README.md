@@ -30,25 +30,9 @@ It is a REST API only (no front-end): users can register, log in, load money, se
 4. Enable Swagger UI with `API_DOCS_ENABLED=true` and open `http://localhost:8080/swagger-ui.html`.
    For local OTP testing, set `OTP_LOG_IN_CONSOLE=true`.
 
-## Documentation in this repository
+## Testing
 
-| File | Contents |
-|---|---|
-| `PROJECT_DOCUMENTATION_ENHANCED.pdf` | Full 26-page technical documentation (architecture, data model, all 72 endpoints, security, verified Java code examples, implementation verification) |
-| `PROJECT_DOCUMENTATION_ENHANCED.md` | Editable Markdown source of the above |
-| `IMPLEMENTATION_SNIPPETS.md` | Verified Java excerpts: money transfer, ledger, locking, JWT, transaction boundaries |
-| `postman/Simple-Wallet.postman_collection.json` | 74 importable Postman requests in 15 folders, with bodies, headers, auth and token-saving test scripts |
-| `postman/Simple-Wallet.postman_environment.json` | Matching Postman environment with 31 variables |
-| `postman/POSTMAN_GUIDE.md` | Every request explained one by one, plus the recommended run order |
-
-## Current known issues
-
-The project currently **does not compile** until these are fixed:
-
-1. `ChangePasswordOtpRequestDTO` is not imported in `PasswordService.java` and `PasswordServiceImpl.java` (the DTO class itself exists in `payload/request`).
-2. `WalletMapper.java` references a `bonusPoints` property while the field in `TransactionResponseDTO` was commented out (and `MoneyProcessor.load(...)` still calls `setBonusPoints(...)`).
-
-There is also only a single smoke test (`contextLoads`). See section 14 of the enhanced documentation for full details.
+There is currently a single smoke test (`contextLoads`).
 
 ## Highlights
 
